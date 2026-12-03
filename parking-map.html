@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+  <title>ParkOnGIU | Parking Map</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <header>
+    <img
+      src="Logo.png"
+      alt="ParkOnGIU Official Logo"
+      class="site-logo"
+    >
+    <p>See where a spot just opened.</p>
+  </header>
+
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="parking-map.html">Parking Map</a>
+    <a href="pin-my-spot.html">Pin My Spot</a>
+    <a href="free-up-spot.html">Free Up My Spot</a>
+    <a href="report-spot.html">Report Spot Taken</a>
+    <a href="find-my-car.html">Find My Car</a>
+    <a href="leaving-soon.html">Leaving Soon</a>
+    <a href="parking-history.html">Past Parking Sessions</a>
+  </nav>
+
+  <main>
+    <h1>Parking Map</h1>
+    <p>Find a spot that recently opened.</p>
+
+    <section>
+      <label>
+        <input type="checkbox" id="openingsOnly">
+        Show openings only
+      </label>
+
+      <div class="parking-map-container">
+        <img
+          src="parking-map.png"
+          alt="GIU campus parking area"
+          class="parking-map-image"
+        >
+
+        <!-- Demonstration parking pins -->
+        <button class="parking-pin occupied"
+                style="left: 25%; top: 76%;"
+                data-status="occupied"
+                aria-label="Occupied parking spot">
+          ●
+        </button>
+
+        <button class="parking-pin freed"
+                style="left: 42%; top: 82%;"
+                data-status="freed"
+                data-minutes="2"
+                aria-label="Recently freed parking spot">
+          ●
+        </button>
+
+        <button class="parking-pin occupied"
+                style="left: 57%; top: 72%;"
+                data-status="occupied"
+                aria-label="Occupied parking spot">
+          ●
+        </button>
+
+        <button class="parking-pin freed"
+                style="left: 73%; top: 79%;"
+                data-status="freed"
+                data-minutes="4"
+                aria-label="Recently freed parking spot">
+          ●
+        </button>
+      </div>
+
+      <p>
+        🔴 Occupied &nbsp; 🟢 Just freed
+      </p>
+
+      <p id="mapMessage" role="status">
+        Select a pin to view its details.
+      </p>
+
+      <a href="pin-my-spot.html">I parked here</a>
+      <a href="report-spot.html">Report Spot Taken</a>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 ParkOnGIU. All rights reserved.</p>
+  </footer>
+
+  <script src="parking-map.js"></script>
+
+</body>
+</html>
