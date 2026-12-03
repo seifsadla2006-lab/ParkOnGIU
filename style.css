@@ -1,0 +1,117 @@
+
+/* ParkOnGIU - Main Stylesheet */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background-color: #f7f7f7;
+  color: #222;
+}
+
+/* Header */
+header {
+  background-color: #171717;
+  color: white;
+  padding: 30px 20px;
+  text-align: center;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 36px;
+}
+
+header p {
+  margin-bottom: 0;
+  color: #f5c542;
+}
+
+/* Navigation */
+nav {
+  background-color: white;
+  padding: 15px;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  border-bottom: 1px solid #ddd;
+}
+
+nav a {
+  color: #222;
+  text-decoration: none;
+  padding: 10px 14px;
+  border-radius: 6px;
+  font-weight: bold;
+}
+
+nav a:hover {
+  background-color: #f5c542;
+  color: #111;
+}
+
+/* Main Content */
+main {
+  max-width: 1000px;
+  margin: 40px auto;
+  padding: 0 20px;
+}
+
+main h2 {
+  color: #171717;
+}
+
+/* Feature Cards */
+section {
+  background-color: white;
+  padding: 25px;
+  margin-top: 25px;
+  border-radius: 12px;
+  border: 1px solid #e5e5e5;
+}
+
+section a {
+  display: inline-block;
+  background-color: #f5c542;
+  color: #111;
+  padding: 12px 20px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+section a:hover {
+  background-color: #e1ae19;
+}
+
+/* Footer */
+footer {
+  text-align: center;
+  padding: 20px;
+  margin-top: 50px;
+  background-color: #171717;
+  color: white;
+}
+
+/* Mobile Layout */
+@media (max-width: 600px) {
+  header h1 {
+    font-size: 28px;
+  }
+
+  main {
+    margin: 20px auto;
+  }
+
+  nav {
+    justify-content: flex-start;
+  }
+
+  section {
+    padding: 18px;
+  }
+}
