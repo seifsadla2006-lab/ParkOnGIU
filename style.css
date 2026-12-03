@@ -127,3 +127,57 @@ footer {
   border-radius: 10px;
   padding: 10px;
 }
+
+/* Parking Map */
+
+.parking-map-container {
+  position: relative;
+  width: 100%;
+  max-width: 850px;
+  margin: 20px auto;
+}
+
+.parking-map-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+
+.parking-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 30px;
+  height: 30px;
+  border: 3px solid white;
+  border-radius: 50%;
+  color: white;
+  cursor: pointer;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.parking-pin.occupied {
+  background-color: #bb2846;
+}
+
+.parking-pin.freed {
+  background-color: #168454;
+}
+
+.parking-pin:hover {
+  transform: translate(-50%, -50%) scale(1.2);
+}
+
+.parking-pin:focus-visible {
+  outline: 3px solid #f5c542;
+  outline-offset: 3px;
+}
+
+#mapMessage {
+  padding: 15px;
+  background: #fff8df;
+  border-radius: 8px;
+}
