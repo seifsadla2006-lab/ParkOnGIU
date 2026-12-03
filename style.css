@@ -115,3 +115,15 @@ footer {
     padding: 18px;
   }
 }
+
+/* Official ParkOnGIU Logo */
+.site-logo {
+  display: block;
+  width: 300px;
+  max-width: 90%;
+  height: auto;
+  margin: 0 auto 15px;
+  background: white;
+  border-radius: 10px;
+  padding: 10px;
+}
