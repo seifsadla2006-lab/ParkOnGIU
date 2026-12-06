@@ -447,3 +447,67 @@ footer {
     font-size: 13px;
   }
 }
+
+/* Demonstration parking pins */
+
+.demo-pins-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.demo-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 25px;
+  height: 25px;
+  border: 3px solid white;
+  border-radius: 50%;
+  color: white;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  cursor: pointer;
+  z-index: 3;
+  box-shadow: 0 2px 5px #555;
+}
+
+.demo-pin.red {
+  background: #c32743;
+}
+
+.demo-pin.green {
+  background: #168454;
+}
+
+.demo-pin:hover {
+  transform: translate(-50%, -50%) scale(1.25);
+}
+
+.demo-pin:focus-visible {
+  outline: 3px solid #f5c542;
+  outline-offset: 3px;
+}
+
+#previewPin {
+  z-index: 10;
+}
+
+#savedPin {
+  z-index: 9;
+}
+
+#previewPin[hidden],
+#savedPin[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 600px) {
+  .demo-pin {
+    width: 20px;
+    height: 20px;
+    font-size: 10px;
+  }
+}
