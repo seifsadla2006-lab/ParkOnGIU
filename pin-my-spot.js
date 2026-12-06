@@ -5,191 +5,238 @@
   Student ID: 19002410
 */
 
-// Shared key for the active parking session
-const SESSION_KEY = "parkongiu_active_session";
+const KEY = "parkongiu_active_session";
+const TAKEN_KEY = "parkongiu_demo_taken";
 
-// Page elements
 const map = document.getElementById("pinMap");
-const mapImage = document.getElementById("pinMapImage");
-
-const previewPin = document.getElementById("previewPin");
-const savedPin = document.getElementById("savedPin");
-
-const confirmButton = document.getElementById("confirmPin");
-const cancelButton = document.getElementById("cancelPin");
-
+const image = document.getElementById("pinMapImage");
+const preview = document.getElementById("previewPin");
+const saved = document.getElementById("savedPin");
+const confirmBtn = document.getElementById("confirmPin");
+const cancelBtn = document.getElementById("cancelPin");
 const message = document.getElementById("pinMessage");
+const details = document.getElementById("activeDetails");
+const timeText = document.getElementById("checkInDetails");
 
-const activeDetails = document.getElementById("activeDetails");
-const checkInDetails = document.getElementById("checkInDetails");
+let selection = null;
+let selectedDemoId = null;
 
-// Currently selected location
-let selectedLocation = null;
+// Demonstration pins, not real parking reports.
+// Positions are percentages of the campus map.
+const spots = [
+  [12, 27, "red"], [20, 28, "red"],
+  [30, 28, "red"], [43, 28, "red"],
+  [58, 28, "green"], [72, 28, "red"],
+  [88, 28, "red"], [93, 31, "red"],
 
-// Read an existing parking session
-function getActiveSession() {
-  const saved = localStorage.getItem(SESSION_KEY);
+  [10, 36, "red"], [24, 36, "green"],
+  [39, 36, "red"], [53, 36, "red"],
+  [69, 36, "red"], [85, 36, "green"],
 
-  if (!saved) {
-    return null;
-  }
+  [12, 44, "red"], [27, 44, "red"],
+  [42, 44, "green"], [59, 44, "red"],
+  [74, 44, "red"], [89, 44, "red"],
 
+  [15, 51, "green"], [31, 51, "red"],
+  [48, 51, "red"], [65, 51, "red"],
+  [81, 51, "red"], [92, 51, "green"],
+
+  [39, 59, "red"], [65, 59, "red"]
+];
+
+const layer = document.createElement("div");
+layer.className = "demo-pins-layer";
+map.appendChild(layer);
+
+function getSession() {
   try {
-    return JSON.parse(saved);
-  } catch (error) {
+    return JSON.parse(localStorage.getItem(KEY));
+  } catch {
     return null;
   }
 }
 
-// Position a pin using percentage coordinates
-function positionPin(pin, location) {
-  pin.style.left = location.x + "%";
-  pin.style.top = location.y + "%";
+function getTakenIds() {
+  try {
+    return JSON.parse(
+      localStorage.getItem(TAKEN_KEY) || "[]"
+    );
+  } catch {
+    return [];
+  }
 }
 
-// Show the current saved parking session
-function displayActiveSession() {
-  const session = getActiveSession();
+function positionPin(pin, point) {
+  pin.style.left = point.x + "%";
+  pin.style.top = point.y + "%";
+}
+
+function showSession() {
+  const session = getSession();
 
   if (!session) {
-    savedPin.hidden = true;
-    activeDetails.hidden = true;
+    saved.hidden = true;
+    details.hidden = true;
     return;
   }
 
-  positionPin(savedPin, session);
-  savedPin.hidden = false;
+  positionPin(saved, session);
+  saved.hidden = false;
+  details.hidden = false;
 
-  previewPin.hidden = true;
-  confirmButton.disabled = true;
-  selectedLocation = null;
-
-  const checkInTime = new Date(
-    session.checkInTime
-  ).toLocaleString();
-
-  checkInDetails.textContent =
-    "Checked in: " + checkInTime;
-
-  activeDetails.hidden = false;
-
-  message.textContent =
-    "You already have an active parking session. " +
-    "End your current session first.";
+  timeText.textContent =
+    "Checked in: " +
+    new Date(session.checkInTime).toLocaleString();
 }
 
-// Select any location on the map
-map.addEventListener("click", function(event) {
+// Draw demonstration parking reports
+function renderDemoPins() {
+  layer.innerHTML = "";
+  const taken = getTakenIds();
 
-  // Prevent checking in twice
-  if (getActiveSession()) {
+  spots.forEach(function(spot, index) {
+    if (taken.includes(index)) return;
+
+    const [x, y, color] = spot;
+
+    const pin = document.createElement("button");
+    pin.type = "button";
+    pin.className = "demo-pin " + color;
+    pin.style.left = x + "%";
+    pin.style.top = y + "%";
+    pin.textContent = "●";
+
+    pin.setAttribute(
+      "aria-label",
+      color === "red"
+        ? "Occupied demonstration spot"
+        : "Recently freed demonstration spot"
+    );
+
+    pin.addEventListener("click", function(event) {
+      event.stopPropagation();
+
+      if (color === "red") {
+        message.textContent =
+          "This demonstration spot is occupied.";
+        return;
+      }
+
+      chooseLocation({x, y}, index);
+    });
+
+    layer.appendChild(pin);
+  });
+}
+
+// Display the yellow preview pin
+function chooseLocation(point, demoId = null) {
+  selection = point;
+  selectedDemoId = demoId;
+
+  positionPin(preview, selection);
+  preview.hidden = false;
+
+  if (getSession()) {
+    confirmBtn.disabled = true;
+    message.textContent =
+      "Location selected. End your current " +
+      "session before checking in again.";
+  } else {
+    confirmBtn.disabled = false;
+    message.textContent =
+      "Location selected! Confirm your check-in " +
+      "or tap somewhere else to move your pin.";
+  }
+}
+
+// Tap anywhere else on the image
+map.addEventListener("click", function(event) {
+  const rect = image.getBoundingClientRect();
+
+  if (!rect.width || !rect.height) return;
+
+  const x = Math.max(0, Math.min(100,
+    (event.clientX - rect.left) /
+    rect.width * 100
+  ));
+
+  const y = Math.max(0, Math.min(100,
+    (event.clientY - rect.top) /
+    rect.height * 100
+  ));
+
+  chooseLocation({x, y});
+});
+
+// Confirm check-in
+confirmBtn.addEventListener("click", function() {
+  if (getSession()) {
     message.textContent =
       "End your current session first.";
     return;
   }
 
-  const rect = mapImage.getBoundingClientRect();
-
-  if (rect.width === 0 || rect.height === 0) {
-    message.textContent = "Map image is not ready.";
-    return;
-  }
-
-  // Convert the selected position to percentages
-  const x = (
-    (event.clientX - rect.left) / rect.width
-  ) * 100;
-
-  const y = (
-    (event.clientY - rect.top) / rect.height
-  ) * 100;
-
-  // Keep the selected position inside the map
-  selectedLocation = {
-    x: Math.max(0, Math.min(100, x)),
-    y: Math.max(0, Math.min(100, y))
-  };
-
-  // Display or move the preview pin
-  positionPin(previewPin, selectedLocation);
-  previewPin.hidden = false;
-
-  confirmButton.disabled = false;
-
-  message.textContent =
-    "Location selected! Tap somewhere else " +
-    "to move the pin, or press Confirm Check-in.";
-});
-
-// Confirm the parking location
-confirmButton.addEventListener("click", function() {
-
-  if (getActiveSession()) {
-    displayActiveSession();
-    return;
-  }
-
-  if (!selectedLocation) {
+  if (!selection) {
     message.textContent =
       "Choose where you parked.";
     return;
   }
 
-  // Create a parking session
   const session = {
     id: Date.now().toString(),
-    x: selectedLocation.x,
-    y: selectedLocation.y,
+    x: selection.x,
+    y: selection.y,
     checkInTime: new Date().toISOString(),
     status: "occupied",
     leavingSoon: false
   };
 
-  // Save the session in the browser
   try {
     localStorage.setItem(
-      SESSION_KEY,
-      JSON.stringify(session)
+      KEY, JSON.stringify(session)
     );
+
+    if (selectedDemoId !== null) {
+      const taken = getTakenIds();
+      taken.push(selectedDemoId);
+      localStorage.setItem(
+        TAKEN_KEY, JSON.stringify(taken)
+      );
+    }
   } catch (error) {
     message.textContent =
-      "Unable to save your parking session.";
+      "Unable to save parking location.";
     return;
   }
 
-  previewPin.hidden = true;
-  selectedLocation = null;
+  preview.hidden = true;
+  selection = null;
+  selectedDemoId = null;
+  confirmBtn.disabled = true;
 
-  displayActiveSession();
+  renderDemoPins();
+  showSession();
 
   message.textContent =
-    "Check-in successful! Your parking " +
-    "location has been saved.";
+    "Check-in successful! Your pin is now red.";
 });
 
-// Cancel an unsaved selection
-cancelButton.addEventListener("click", function() {
+// Cancel selection
+cancelBtn.addEventListener("click", function() {
+  preview.hidden = true;
+  selection = null;
+  selectedDemoId = null;
+  confirmBtn.disabled = true;
 
-  if (getActiveSession()) {
-    message.textContent =
-      "Your parking session is already saved. " +
-      "Use Free Up My Spot when you leave.";
-    return;
-  }
-
-  selectedLocation = null;
-  previewPin.hidden = true;
-  confirmButton.disabled = true;
-
-  message.textContent =
-    "Selection cancelled. Tap the map " +
-    "to choose another location.";
+  message.textContent = "Selection cancelled.";
 });
 
-// Load the saved location when the page opens
-displayActiveSession();
+// Initial page display
+renderDemoPins();
+showSession();
 
-if (!getActiveSession()) {
-  message.textContent =
-    "Map ready! Tap anywhere on the image to select.";
-}
+message.textContent =
+  "Demo parking reports are shown. " +
+  "Tap a green pin or anywhere else on the map.";
+
