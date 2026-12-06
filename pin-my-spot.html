@@ -1,34 +1,178 @@
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport"
-        content="width=device-width, initial-scale=1.0">
-
+        content="width=device-width, initial-scale=1">
   <title>ParkOnGIU | Pin My Spot</title>
   <link rel="stylesheet" href="style.css">
+
+  <style>
+    /* Pin My Spot - Seif Samir, 19002410 */
+
+    #parkingFeature {
+      max-width: 1050px;
+      margin: 30px auto;
+      padding: 20px;
+    }
+
+    #parkingFeature .map-card {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+    }
+
+    /* The image and pins share one container */
+    #pinMap {
+      position: relative !important;
+      display: block;
+      width: 100%;
+      max-width: 900px;
+      margin: 20px auto;
+      overflow: hidden;
+      border-radius: 12px;
+      cursor: crosshair;
+      touch-action: manipulation;
+    }
+
+    #pinMapImage {
+      display: block !important;
+      width: 100% !important;
+      height: auto !important;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* Overlay sits directly ON the image */
+    #mapPins {
+      position: absolute !important;
+      inset: 0 !important;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .spot-marker {
+      position: absolute !important;
+      display: block;
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      border: 3px solid white;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+      cursor: pointer;
+      z-index: 3;
+      box-shadow: 0 1px 5px #3338;
+    }
+
+    .spot-marker.red {
+      background: #d51f3e;
+    }
+
+    .spot-marker.green {
+      background: #129653;
+    }
+
+    .spot-marker:focus-visible {
+      outline: 3px solid #f5c542;
+    }
+
+    #selectedPin {
+      position: absolute !important;
+      width: 27px;
+      height: 27px;
+      background: #ffce36;
+      border: 4px solid #222;
+      border-radius: 50% 50% 50% 0;
+      transform: translate(-50%, -100%)
+                 rotate(-45deg);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    #selectedPin[hidden] {
+      display: none !important;
+    }
+
+    #parkingFeature .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin: 16px 0;
+      font-weight: bold;
+    }
+
+    #parkingFeature .status {
+      background: #fff6d8;
+      padding: 15px;
+      border-radius: 8px;
+      margin: 15px 0;
+    }
+
+    #parkingFeature .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    #parkingFeature button.action {
+      padding: 13px 20px;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #confirmPin {
+      background: #f5c542;
+    }
+
+    #cancelPin {
+      background: #eeeeee;
+    }
+
+    #confirmPin:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    #activeSession {
+      margin-top: 20px;
+      padding: 15px;
+      background: #f1f8f1;
+      border-radius: 8px;
+    }
+
+    #activeSession[hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 600px) {
+      .spot-marker {
+        width: 17px;
+        height: 17px;
+        border-width: 2px;
+      }
+
+      #parkingFeature .map-card {
+        padding: 10px;
+      }
+    }
+  </style>
 </head>
 
 <body>
 
-  <!--
-    Feature: Pin My Spot
-    Owner: Seif Samir
-    Student ID: 19002410
-  -->
-
   <header>
-    <img
-      src="Logo.png"
-      alt="ParkOnGIU Official Logo"
-      class="site-logo"
-    >
+    <img src="Logo.png"
+         class="site-logo"
+         alt="ParkOnGIU Logo">
     <p>See where a spot just opened.</p>
   </header>
 
-  <!-- Website Navigation -->
   <nav>
     <a href="index.html">Home</a>
     <a href="parking-map.html">Parking Map</a>
@@ -37,120 +181,309 @@
     <a href="report-spot.html">Report Spot Taken</a>
     <a href="find-my-car.html">Find My Car</a>
     <a href="leaving-soon.html">Leaving Soon</a>
-    <a href="parking-history.html">Past Parking Sessions</a>
+    <a href="parking-history.html">
+      Past Parking Sessions
+    </a>
   </nav>
 
-  <main class="pin-page">
-
+  <main id="parkingFeature">
     <h1>Pin My Spot</h1>
-
     <p>
-      Just parked your car?
-      Tap anywhere on the map to save
-      your parking location.
+      Tap a green pin or choose any location
+      on the parking map.
     </p>
 
-    <section class="pin-card">
+    <div class="map-card">
 
       <h2>Select Your Parking Location</h2>
 
+      <div id="pinMap">
+        <img id="pinMapImage"
+             src="parking-map.png"
+             alt="GIU Campus Parking Map">
+
+        <div id="mapPins">
+          <div id="selectedPin" hidden></div>
+        </div>
+      </div>
+
+      <div class="legend">
+        <span>🔴 Occupied</span>
+        <span>🟢 Just freed</span>
+        <span>🟡 Your selection</span>
+      </div>
+
       <p>
-        Tap a location on the GIU parking map.
-        You can tap again to move your pin
-        before confirming.
+        <small>
+          Red and green pins are demonstration
+          reports, not live parking availability.
+        </small>
       </p>
 
-      <!-- Interactive Parking Image -->
-      <div class="pin-map" id="pinMap">
-
-        <img
-          src="parking-map.png"
-          alt="GIU campus parking map"
-          id="pinMapImage"
-          draggable="false"
-        >
-
-        <!-- Movable Preview Pin -->
-        <div
-          id="previewPin"
-          class="pin-marker preview-marker"
-          hidden>
-          <span>📍</span>
-        </div>
-
-        <!-- Saved Occupied Pin -->
-        <div
-          id="savedPin"
-          class="pin-marker occupied-marker"
-          hidden>
-          <span>●</span>
-        </div>
-
-      </div>
-
-      <!-- Map Legend -->
-      <div class="pin-legend">
-        <span>📍 Selected Location</span>
-        <span>🔴 Occupied</span>
-      </div>
-
-      <!-- Feedback Message -->
       <p id="pinMessage"
-         class="pin-message"
+         class="status"
          role="status"
          aria-live="polite">
-        Tap anywhere on the map to select
-        your parking location.
+        Tap the map to choose your location.
       </p>
 
-      <!-- Action Buttons -->
-      <div class="pin-actions">
-
-        <button
-          type="button"
-          id="confirmPin"
-          disabled>
+      <div class="actions">
+        <button class="action"
+                id="confirmPin"
+                disabled>
           Confirm Check-in
         </button>
 
-        <button
-          type="button"
-          id="cancelPin">
+        <button class="action" id="cancelPin">
           Cancel Selection
         </button>
-
       </div>
 
-      <!-- Active Parking Details -->
-      <div id="activeDetails"
-           class="active-details"
-           hidden>
-
+      <div id="activeSession" hidden>
         <h3>Your Active Parking Session</h3>
-        <p id="checkInDetails"></p>
-
+        <p id="sessionTime"></p>
         <a href="find-my-car.html">
           Find My Car
         </a>
-
         <a href="free-up-spot.html">
           Free Up My Spot
         </a>
-
       </div>
 
-    </section>
-
+    </div>
   </main>
 
   <footer>
-    <p>
-      &copy; 2026 ParkOnGIU.
-      All rights reserved.
-    </p>
+    <p>&copy; 2026 ParkOnGIU.</p>
   </footer>
 
-  <script src="pin-my-spot.js?v=20"></script>
+  <script>
+    /*
+      Pin My Spot - Seif Samir
+      Student ID: 19002410
+    */
+
+    const KEY = "parkongiu_active_session";
+
+    const map = document.getElementById("pinMap");
+    const overlay = document.getElementById("mapPins");
+    const selectedPin =
+      document.getElementById("selectedPin");
+    const confirmButton =
+      document.getElementById("confirmPin");
+    const cancelButton =
+      document.getElementById("cancelPin");
+    const message =
+      document.getElementById("pinMessage");
+
+    let selection = null;
+    let selectedGreenId = null;
+
+    // Sample pins located around parking rows.
+    // Coordinates are percentages of the image.
+    const demoSpots = [
+      [12,43,"red"], [17,44,"red"],
+      [23,45,"red"], [29,46,"green"],
+      [35,46,"red"], [41,46,"red"],
+      [47,46,"red"], [53,46,"red"],
+      [60,45,"green"], [67,44,"red"],
+      [74,43,"red"], [81,42,"red"],
+
+      [13,52,"red"], [19,53,"green"],
+      [25,54,"red"], [31,54,"red"],
+      [37,55,"red"], [44,55,"red"],
+      [51,55,"green"], [58,54,"red"],
+      [65,54,"red"], [72,53,"red"],
+      [79,52,"red"], [86,51,"green"],
+
+      [16,61,"red"], [22,62,"red"],
+      [28,63,"red"], [34,63,"green"],
+      [40,64,"red"], [46,64,"red"],
+      [52,64,"red"], [58,63,"red"],
+      [64,62,"green"], [70,61,"red"],
+      [76,60,"red"], [82,59,"red"],
+
+      [33,73,"red"], [40,75,"red"],
+      [47,76,"green"], [54,76,"red"],
+      [61,75,"red"], [68,73,"red"]
+    ];
+
+    function getSession() {
+      try {
+        return JSON.parse(
+          localStorage.getItem(KEY)
+        );
+      } catch {
+        return null;
+      }
+    }
+
+    function place(element, point) {
+      element.style.left = point.x + "%";
+      element.style.top = point.y + "%";
+    }
+
+    function selectPosition(point, greenId = null) {
+      selection = point;
+      selectedGreenId = greenId;
+
+      place(selectedPin, point);
+      selectedPin.hidden = false;
+
+      if (getSession()) {
+        confirmButton.disabled = true;
+        message.textContent =
+          "Location selected. End your current " +
+          "parking session before checking in again.";
+      } else {
+        confirmButton.disabled = false;
+        message.textContent =
+          "Yellow pin placed! Tap another location " +
+          "to move it or confirm your check-in.";
+      }
+    }
+
+    function createSpot(x, y, color, id) {
+      const pin = document.createElement("button");
+      pin.type = "button";
+      pin.className = "spot-marker " + color;
+      pin.style.left = x + "%";
+      pin.style.top = y + "%";
+
+      pin.setAttribute(
+        "aria-label",
+        color === "red"
+          ? "Occupied demonstration spot"
+          : "Recently freed demonstration spot"
+      );
+
+      pin.addEventListener("click", function(event) {
+        event.stopPropagation();
+
+        if (color === "red") {
+          message.textContent =
+            "This reported spot is occupied. " +
+            "Choose a different location.";
+          return;
+        }
+
+        selectPosition({x, y}, id);
+      });
+
+      overlay.appendChild(pin);
+    }
+
+    function renderSpots() {
+      overlay.querySelectorAll(".spot-marker")
+        .forEach(pin => pin.remove());
+
+      demoSpots.forEach(function(spot, index) {
+        const [x, y, color] = spot;
+        createSpot(x, y, color, index);
+      });
+
+      const session = getSession();
+
+      if (session) {
+        createSpot(
+          session.x, session.y, "red", -1
+        );
+
+        document.getElementById(
+          "activeSession"
+        ).hidden = false;
+
+        document.getElementById(
+          "sessionTime"
+        ).textContent =
+          "Checked in: " +
+          new Date(
+            session.checkInTime
+          ).toLocaleString();
+      } else {
+        document.getElementById(
+          "activeSession"
+        ).hidden = true;
+      }
+    }
+
+    // Select any position on the actual image.
+    map.addEventListener("click", function(event) {
+      const rect = map.getBoundingClientRect();
+
+      const x = Math.max(0, Math.min(100,
+        (event.clientX - rect.left) /
+        rect.width * 100
+      ));
+
+      const y = Math.max(0, Math.min(100,
+        (event.clientY - rect.top) /
+        rect.height * 100
+      ));
+
+      selectPosition({x, y});
+    });
+
+    confirmButton.addEventListener(
+      "click", function() {
+        if (getSession()) {
+          message.textContent =
+            "End your current session first.";
+          return;
+        }
+
+        if (!selection) {
+          message.textContent =
+            "Choose where you parked.";
+          return;
+        }
+
+        const session = {
+          id: Date.now().toString(),
+          x: selection.x,
+          y: selection.y,
+          checkInTime: new Date().toISOString(),
+          status: "occupied",
+          leavingSoon: false
+        };
+
+        try {
+          localStorage.setItem(
+            KEY, JSON.stringify(session)
+          );
+        } catch {
+          message.textContent =
+            "Could not save your parking session.";
+          return;
+        }
+
+        selection = null;
+        selectedGreenId = null;
+        selectedPin.hidden = true;
+        confirmButton.disabled = true;
+
+        renderSpots();
+
+        message.textContent =
+          "Check-in successful! Your red " +
+          "parking pin is now saved.";
+      }
+    );
+
+    cancelButton.addEventListener(
+      "click", function() {
+        selection = null;
+        selectedGreenId = null;
+        selectedPin.hidden = true;
+        confirmButton.disabled = true;
+
+        message.textContent =
+          "Selection cancelled.";
+      }
+    );
+
+    renderSpots();
+  </script>
 
 </body>
 </html>
