@@ -188,3 +188,8 @@ cancelButton.addEventListener("click", function() {
 
 // Load the saved location when the page opens
 displayActiveSession();
+
+if (!getActiveSession()) {
+  message.textContent =
+    "Map ready! Tap anywhere on the image to select.";
+}
