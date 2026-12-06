@@ -279,3 +279,171 @@ footer {
     width: 100%;
   }
 }
+
+/* =================================
+   Pin My Spot - Seif Samir
+   Student ID: 19002410
+   ================================= */
+
+.pin-page {
+  max-width: 1100px;
+  margin: 35px auto;
+  padding: 0 20px;
+}
+
+.pin-card {
+  background: white;
+  border: 1px solid #e5e5e5;
+  border-radius: 12px;
+  padding: 25px;
+}
+
+.pin-map {
+  position: relative;
+  width: 100%;
+  max-width: 900px;
+  margin: 20px auto;
+  cursor: crosshair;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.pin-map img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  pointer-events: none;
+}
+
+/* Parking Pins */
+
+.pin-marker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.pin-marker[hidden] {
+  display: none;
+}
+
+.preview-marker {
+  font-size: 34px;
+}
+
+.occupied-marker {
+  background: #bb2846;
+  border: 3px solid white;
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 20px;
+  box-shadow: 0 2px 7px #777;
+}
+
+/* Legend */
+
+.pin-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+  margin: 18px 0;
+  font-weight: bold;
+}
+
+/* Status Message */
+
+.pin-message {
+  padding: 15px;
+  background: #fff8df;
+  border-radius: 8px;
+  margin: 20px 0;
+}
+
+/* Action Buttons */
+
+.pin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.pin-actions button {
+  padding: 14px 22px;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#confirmPin {
+  background: #f5c542;
+  color: #111;
+}
+
+#confirmPin:hover:not(:disabled) {
+  background: #e1ae19;
+}
+
+#cancelPin {
+  background: #eeeeee;
+  color: #222;
+}
+
+#cancelPin:hover {
+  background: #dddddd;
+}
+
+.pin-actions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Active Session */
+
+.active-details {
+  margin-top: 25px;
+  padding: 20px;
+  background: #f3f8f4;
+  border: 1px solid #c9e2cf;
+  border-radius: 10px;
+}
+
+.active-details[hidden] {
+  display: none;
+}
+
+.active-details a {
+  display: inline-block;
+  margin: 8px 10px 0 0;
+}
+
+/* Mobile Layout */
+
+@media (max-width: 600px) {
+  .pin-card {
+    padding: 15px;
+  }
+
+  .pin-actions {
+    flex-direction: column;
+  }
+
+  .pin-actions button {
+    width: 100%;
+  }
+
+  .pin-legend {
+    gap: 10px;
+    font-size: 13px;
+  }
+}
