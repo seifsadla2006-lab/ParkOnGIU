@@ -1,0 +1,156 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+  <title>ParkOnGIU | Pin My Spot</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!--
+    Feature: Pin My Spot
+    Owner: Seif Samir
+    Student ID: 19002410
+  -->
+
+  <header>
+    <img
+      src="Logo.png"
+      alt="ParkOnGIU Official Logo"
+      class="site-logo"
+    >
+    <p>See where a spot just opened.</p>
+  </header>
+
+  <!-- Website Navigation -->
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="parking-map.html">Parking Map</a>
+    <a href="pin-my-spot.html">Pin My Spot</a>
+    <a href="free-up-spot.html">Free Up My Spot</a>
+    <a href="report-spot.html">Report Spot Taken</a>
+    <a href="find-my-car.html">Find My Car</a>
+    <a href="leaving-soon.html">Leaving Soon</a>
+    <a href="parking-history.html">Past Parking Sessions</a>
+  </nav>
+
+  <main class="pin-page">
+
+    <h1>Pin My Spot</h1>
+
+    <p>
+      Just parked your car?
+      Tap anywhere on the map to save
+      your parking location.
+    </p>
+
+    <section class="pin-card">
+
+      <h2>Select Your Parking Location</h2>
+
+      <p>
+        Tap a location on the GIU parking map.
+        You can tap again to move your pin
+        before confirming.
+      </p>
+
+      <!-- Interactive Parking Image -->
+      <div class="pin-map" id="pinMap">
+
+        <img
+          src="parking-map.png"
+          alt="GIU campus parking map"
+          id="pinMapImage"
+          draggable="false"
+        >
+
+        <!-- Movable Preview Pin -->
+        <div
+          id="previewPin"
+          class="pin-marker preview-marker"
+          hidden>
+          <span>📍</span>
+        </div>
+
+        <!-- Saved Occupied Pin -->
+        <div
+          id="savedPin"
+          class="pin-marker occupied-marker"
+          hidden>
+          <span>●</span>
+        </div>
+
+      </div>
+
+      <!-- Map Legend -->
+      <div class="pin-legend">
+        <span>📍 Selected Location</span>
+        <span>🔴 Occupied</span>
+      </div>
+
+      <!-- Feedback Message -->
+      <p id="pinMessage"
+         class="pin-message"
+         role="status"
+         aria-live="polite">
+        Tap anywhere on the map to select
+        your parking location.
+      </p>
+
+      <!-- Action Buttons -->
+      <div class="pin-actions">
+
+        <button
+          type="button"
+          id="confirmPin"
+          disabled>
+          Confirm Check-in
+        </button>
+
+        <button
+          type="button"
+          id="cancelPin">
+          Cancel Selection
+        </button>
+
+      </div>
+
+      <!-- Active Parking Details -->
+      <div id="activeDetails"
+           class="active-details"
+           hidden>
+
+        <h3>Your Active Parking Session</h3>
+        <p id="checkInDetails"></p>
+
+        <a href="find-my-car.html">
+          Find My Car
+        </a>
+
+        <a href="free-up-spot.html">
+          Free Up My Spot
+        </a>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <footer>
+    <p>
+      &copy; 2026 ParkOnGIU.
+      All rights reserved.
+    </p>
+  </footer>
+
+  <script src="pin-my-spot.js"></script>
+
+</body>
+</html>
