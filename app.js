@@ -28,7 +28,7 @@ let weather = 'Loading campus weather…';
 let center = null;
 
 document.title = `${title} | ParkOnGIU`;
-document.querySelector('header').innerHTML = '<div class="header-inner"><a href="index.html"><img alt="ParkOnGIU home" src="assets/Logo.png"></a><button class="profile-button" data-action="profile">Student profile</button></div>';
+document.querySelector('header').innerHTML = '<div class="header-inner"><a href="index.html"><img alt="ParkOnGIU home" src="Logo.png"></a><button class="profile-button" data-action="profile">Student profile</button></div>';
 document.querySelector('nav').innerHTML = nav.map(([key, icon, label]) => {
   const current = key === page || (key === 'more' && !nav.some(([item]) => item === page));
   return `<a href="${key === 'home' ? 'index' : key}.html" ${current ? 'aria-current="page"' : ''}><span aria-hidden="true">${icon}</span>${label}</a>`;
@@ -67,7 +67,7 @@ function map(state, special, specialLabel, specialStyle) {
   }).join('');
   return `<div class="map-view" tabindex="0" aria-label="GIU parking map. Use arrow keys or scroll to pan.">
     <div class="map-image">
-      <img src="assets/parking-map.png" alt="Campus illustration showing GIU parking rows on both sides of the access road" draggable="false">
+      <img src="parking-map.png" alt="Campus illustration showing GIU parking rows on both sides of the access road" draggable="false">
       ${page === 'pin' ? '<button class="map-target" data-action="choose" aria-label="Choose a parking location"></button>' : ''}
       ${pinMarkers}${marker(special, specialLabel, specialStyle)}
     </div>
