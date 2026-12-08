@@ -12,16 +12,36 @@ export function save(state) {
   const defaultProfile = JSON.parse(localStorage.getItem(storageKey) || 'null')?.profile;
   localStorage.setItem(storageKey, JSON.stringify({ ...state, profile: defaultProfile || state.profile }));
 }
+const sampleLayoutVersion = 2;
+const sampleSpots = [
+  { x: .19, y: .467, status: 'occupied' },
+  { x: .49, y: .493, status: 'open' },
+  { x: .80, y: .466, status: 'occupied' },
+  { x: .24, y: .661, status: 'open' },
+  { x: .52, y: .616, status: 'occupied' },
+  { x: .76, y: .689, status: 'open' },
+  { x: .47, y: .772, status: 'occupied' }
+];
+
 export function seed(state) {
-  if (state.seeded) return;
-  const now = Date.now();
-  state.pins.push(
-    { id: 'sample-1', x: .30, y: .493, status: 'open', freed: now - 60_000 },
-    { id: 'sample-2', x: .68, y: .618, status: 'open', freed: now - 120_000 },
-    { id: 'sample-3', x: .48, y: .703, status: 'occupied', owner: 'sample' }
-  );
-  state.seeded = true;
+  if (state.seeded === sampleLayoutVersion) return false;
+  reloadSamples(state);
+  return true;
 }
+
+export function reloadSamples(state, now = Date.now()) {
+  // A claimed sample becomes a regular parking pin and keeps its session.
+  state.pins = state.pins.filter(pin => !pin.id.startsWith('sample-') || pin.started != null);
+  for (const spot of sampleSpots) {
+    if (state.pins.some(pin => pin.x === spot.x && pin.y === spot.y)) continue;
+    state.pins.push({
+      ...spot, id: `sample-${crypto.randomUUID()}`,
+      ...(spot.status === 'open' ? { freed: now } : { owner: 'sample' })
+    });
+  }
+  state.seeded = sampleLayoutVersion;
+}
+
 export function active(state) {
   return state.profile && state.pins.find(pin => pin.owner === state.profile && pin.status === 'occupied');
 }

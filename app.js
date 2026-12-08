@@ -1,4 +1,4 @@
-import { act, active, expired, inParkingArea, noticeActive, read, save, seed, visiblePins } from './parking.js';
+import { act, active, expired, inParkingArea, noticeActive, read, reloadSamples, save, seed, visiblePins } from './parking.js';
 
 const pages = {
   home: ['Parking made simple', 'See where a spot just opened before class.', 'Seif Samir · 19002410'],
@@ -95,6 +95,9 @@ function render() {
     if (page === 'map') {
       tools += '<div class="legend"><span class="red">Occupied</span><span class="green">Just freed</span></div>';
       tools += `<div class="actions">${button('filter', openingsOnly ? 'Show all spots' : 'Show openings only', 'primary')}${link('pin', 'Pin my spot')}</div>`;
+    }
+    if (page === 'map' || page === 'pin') {
+      tools += '<div class="actions">' + button('reload-samples', 'Reload sample spots') + '</div>';
     }
     if (openingsOnly && !visiblePins(state, true).length) tools += card('No recent openings reported');
     if (selected && expired(spot)) tools += card('This opening has expired', '', button('clear', 'Return to map'));
@@ -228,6 +231,13 @@ document.addEventListener('click', event => {
       selected = pending = null;
       break;
     }
+    case 'reload-samples':
+      reloadSamples(state);
+      save(state);
+      selected = pending = null;
+      center = { x: .5, y: .63 };
+      message = 'Sample spots reloaded';
+      break;
     case 'filter':
       openingsOnly = !openingsOnly;
       selected = pending = null;
@@ -294,7 +304,10 @@ setInterval(() => {
 }, 250);
 addEventListener('storage', () => render());
 const initial = read();
-if (initial.profile) sessionStorage.setItem('parkongiu-pd3', initial.profile);
+if (initial.profile) {
+  sessionStorage.setItem('parkongiu-pd3', initial.profile);
+  if (seed(initial)) save(initial);
+}
 if (page === 'car') center = active(initial);
 if (page === 'history' && past) center = initial.history.find(item => item.id === past && item.owner === initial.profile);
 render();
