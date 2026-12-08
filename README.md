@@ -31,8 +31,9 @@ parking pins. Different browsers and devices have separate data.
 | Find My Car | Eyad Ahmed | 19002625 |
 | Leaving Soon | Mazen Mohsen | 19004097 |
 | Past Parking Sessions | Amr Ahmed Farouk | 19002699 |
+| Student Profile | Yahya Bassem | 19005849 |
 
-Owners are listed according to PD1 and PD2. The course requires each
+The seven original feature owners are listed according to PD1 and PD2. Student Profile was added in PD3. The course requires each
 member to upload their own pages from their own GitHub account.
 
 ### Presenting on one screen
