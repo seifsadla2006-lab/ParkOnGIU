@@ -163,6 +163,9 @@ function render() {
 }
 
 const dialog = document.querySelector('dialog');
+const profileCredit = document.createElement('p');
+profileCredit.textContent = 'Feature owner · Yahya Bassem · 19005849';
+dialog.querySelector('#profile-title').after(profileCredit);
 function profiles() {
   const state = read();
   dialog.querySelector('select').replaceChildren(...state.profiles.map(profile => new Option(profile.name, profile.id, false, profile.id === state.profile)));
