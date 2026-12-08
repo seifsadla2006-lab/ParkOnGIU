@@ -12,15 +12,23 @@ export function save(state) {
   const defaultProfile = JSON.parse(localStorage.getItem(storageKey) || 'null')?.profile;
   localStorage.setItem(storageKey, JSON.stringify({ ...state, profile: defaultProfile || state.profile }));
 }
-const sampleLayoutVersion = 2;
+const sampleLayoutVersion = 3;
 const sampleSpots = [
   { x: .19, y: .467, status: 'occupied' },
+  { x: .34, y: .488, status: 'occupied' },
   { x: .49, y: .493, status: 'open' },
+  { x: .65, y: .486, status: 'occupied' },
   { x: .80, y: .466, status: 'occupied' },
-  { x: .24, y: .661, status: 'open' },
+  { x: .13, y: .573, status: 'occupied' },
+  { x: .34, y: .595, status: 'occupied' },
   { x: .52, y: .616, status: 'occupied' },
+  { x: .87, y: .575, status: 'occupied' },
+  { x: .24, y: .661, status: 'open' },
+  { x: .39, y: .704, status: 'occupied' },
+  { x: .61, y: .708, status: 'occupied' },
   { x: .76, y: .689, status: 'open' },
-  { x: .47, y: .772, status: 'occupied' }
+  { x: .47, y: .772, status: 'occupied' },
+  { x: .69, y: .787, status: 'occupied' }
 ];
 
 export function seed(state) {
