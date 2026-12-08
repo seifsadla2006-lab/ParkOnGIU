@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ParkOnGIU</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body data-page="report">
+  <header></header>
+  <main></main>
+  <footer></footer>
+  <nav aria-label="Main navigation"></nav>
+  <dialog aria-labelledby="profile-title">
+    <form>
+      <h2 id="profile-title">Student profile</h2>
+      <label>Display name <input name="display-name" maxlength="40" autocomplete="off" placeholder="Your name"></label>
+      <button class="button primary" type="submit" value="new">Continue</button>
+      <div class="existing" hidden>
+        <label>Saved profile <select name="saved-profile"></select></label>
+        <button class="button" type="submit" value="switch">Use saved profile</button>
+      </div>
+      <button class="button" data-action="close-profile" type="button">Close</button>
+    </form>
+  </dialog>
+</body>
+</html>

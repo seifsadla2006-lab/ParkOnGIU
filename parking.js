@@ -1,0 +1,93 @@
+// Shared parking state for all seven features.
+export const FIVE_MINUTES = 5 * 60 * 1000;
+const storageKey = 'parkongiu-pd3';
+export function read() {
+  const state = JSON.parse(localStorage.getItem(storageKey) || 'null') || {
+    profile: '', profiles: [], pins: [], history: [], seeded: false
+  };
+  state.profile = sessionStorage.getItem(storageKey) || state.profile;
+  return state;
+}
+export function save(state) {
+  const defaultProfile = JSON.parse(localStorage.getItem(storageKey) || 'null')?.profile;
+  localStorage.setItem(storageKey, JSON.stringify({ ...state, profile: defaultProfile || state.profile }));
+}
+export function seed(state) {
+  if (state.seeded) return;
+  const now = Date.now();
+  state.pins.push(
+    { id: 'sample-1', x: .30, y: .493, status: 'open', freed: now - 60_000 },
+    { id: 'sample-2', x: .68, y: .618, status: 'open', freed: now - 120_000 },
+    { id: 'sample-3', x: .48, y: .703, status: 'occupied', owner: 'sample' }
+  );
+  state.seeded = true;
+}
+export function active(state) {
+  return state.profile && state.pins.find(pin => pin.owner === state.profile && pin.status === 'occupied');
+}
+export function expired(pin, now = Date.now()) {
+  return pin?.status === 'open' && now - pin.freed >= FIVE_MINUTES;
+}
+export function noticeActive(pin, now = Date.now()) {
+  return Boolean(pin?.notice && now - pin.notice < FIVE_MINUTES);
+}
+export function visiblePins(state, openingsOnly, now = Date.now()) {
+  return state.pins.filter(pin => pin.status === 'occupied' ? !openingsOnly : pin.status === 'open' && !expired(pin, now));
+}
+export function inParkingArea(x, y) {
+  // Boundaries follow the two curved parking strips on the supplied illustration.
+  if (x < .005 || x > .995) return false;
+  const edge = Math.abs(x - .5) * 2;
+  const curve = edge * edge;
+  const upperStart = .474 - .085 * curve;
+  const upperEnd = .541 - .076 * curve;
+  const lowerStart = .596 - .072 * curve;
+  const lowerEnd = .936 - .245 * curve;
+  return (y >= upperStart && y <= upperEnd) || (y >= lowerStart && y <= lowerEnd);
+}
+export function act(state, action, target, now = Date.now()) {
+  const current = active(state);
+  const pin = state.pins.find(item => item.id === target?.id);
+  if (action === 'checkin') {
+    if (current) return { message: 'End your current session first' };
+    if (target?.id && (!pin || pin.status !== 'open' || expired(pin, now) || pin.freed !== target.freed)) {
+      return { message: 'This opening is no longer available' };
+    }
+    if (!target) return { message: 'Choose where you parked' };
+    if (!pin && !inParkingArea(target.x, target.y)) return { message: 'Choose a spot in a parking row' };
+    const destination = pin || { id: crypto.randomUUID(), x: target.x, y: target.y };
+    Object.assign(destination, { status: 'occupied', owner: state.profile, started: now, notice: null });
+    if (!pin) state.pins.push(destination);
+    return { ok: true, message: 'Spot pinned' };
+  }
+  if (action === 'checkout') {
+    if (!current || current.id !== target?.id || current.started !== target?.started) {
+      return { message: 'You have no active parking session' };
+    }
+    state.history.unshift({
+      id: crypto.randomUUID(), owner: state.profile, started: current.started, ended: now,
+      x: current.x, y: current.y
+    });
+    Object.assign(current, { status: 'open', freed: now, owner: null, notice: null });
+    return { ok: true, message: 'Spot freed' };
+  }
+  if (action === 'report') {
+    if (pin?.freed === target?.freed && expired(pin, now)) return { message: 'This opening has expired' };
+    if (!pin || pin.status !== 'open' || pin.freed !== target?.freed) {
+      return { message: 'This opening has already been updated' };
+    }
+    pin.status = 'reported';
+    return { ok: true, message: 'Report submitted' };
+  }
+  if (action === 'leaving') {
+    if (!current) return { message: 'Pin your spot first' };
+    if (!noticeActive(current, now)) current.notice = now;
+    return { ok: true, message: 'Leaving soon notice posted' };
+  }
+  if (action === 'cancel-notice') {
+    if (!current || !noticeActive(current, now)) return { message: 'This notice has already expired' };
+    current.notice = null;
+    return { ok: true, message: 'Notice canceled' };
+  }
+  throw new Error('Unknown parking action');
+}
